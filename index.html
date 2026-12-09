@@ -147,8 +147,8 @@
     <table>
       <tr>
         <td>Windows<span class="note">Windows 10 and 11</span></td>
-        <td class="size">23 MB</td>
-        <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/Soum-job-alert-windows.exe" download>Download .exe</a></td>
+        <td class="size">21 MB</td>
+        <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/Soum-job-alert-setup.exe" download>Download setup</a></td>
       </tr>
       <tr>
         <td>Mac<span class="note">Apple silicon (M1 and newer)</span></td>
@@ -169,9 +169,10 @@
       <div>
         <h3>Windows</h3>
         <ol>
-          <li>Open the downloaded file.</li>
+          <li>Open the downloaded setup.</li>
           <li>If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>. The program isn't signed yet, so Windows doesn't know it.</li>
-          <li>The app opens in its own window. Add your keywords.</li>
+          <li>Pick a folder, or keep the one it suggests, and choose <b>Install</b>.</li>
+          <li>When it's ready, the app opens in its own window. Add your keywords. It's in the Start menu from then on.</li>
         </ol>
       </div>
       <div>
@@ -196,7 +197,7 @@
   <section>
     <h2>What to know</h2>
     <dl class="facts">
-      <div><dt>It runs in the background</dt><dd>It sits in the system tray and checks every 15 minutes; you can change that in Settings. On Windows and Mac, closing the window keeps it running there, like a chat app, and clicking an alert brings it back. It can start with your computer, and Quit is in the tray menu.</dd></div>
+      <div><dt>It runs in the background</dt><dd>It sits in the system tray and checks every 15 minutes; you can change that in Settings. On Windows and Mac, closing the window keeps it running there, like a chat app, and clicking an alert brings it back. On Windows an alert stays on screen until you open or dismiss it. It can start with your computer, and Quit is in the tray menu.</dd></div>
       <div><dt>Your data stays on your computer</dt><dd>No account and no sign-up. Your keywords and matches are saved only on this computer.</dd></div>
       <div><dt>It comes with 15 sources</dt><dd>10 Telegram job channels and 5 bank careers sites. Add any public Telegram channel by pasting its link.</dd></div>
       <div><dt>Four languages</dt><dd>English, Khmer, Simplified Chinese and Traditional Chinese (Hong Kong).</dd></div>
@@ -209,7 +210,7 @@
   // Point the big button at the build for the visitor's system; anyone else (phones, unknown systems)
   // gets sent to the full list instead.
   const BUILDS = {
-    windows: { href: 'https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/Soum-job-alert-windows.exe', label: 'Download for Windows' },
+    windows: { href: 'https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/Soum-job-alert-setup.exe', label: 'Download for Windows' },
     mac: { href: 'https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/Soum-job-alert-mac.zip', label: 'Download for Mac' },
     linux: { href: 'https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/soum-job-alert-linux', label: 'Download for Linux' },
   };
