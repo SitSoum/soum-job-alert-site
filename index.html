@@ -98,6 +98,29 @@
 
   footer { padding: var(--s8) 0 var(--s12); color: var(--text2); font-size: 14px; border-top: 1px solid var(--line); }
 
+  /* After a download starts: what to do next on that system, with real screenshots of each step */
+  dialog { width: min(640px, calc(100vw - 2 * var(--s4))); max-height: calc(100vh - 2 * var(--s8)); padding: 0;
+    border: 1px solid var(--line); border-radius: var(--r-surface); background: var(--bg); color: var(--text); }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+  .dlg-head { display: flex; align-items: flex-start; gap: var(--s4); padding: var(--s6) var(--s6) var(--s4); }
+  .dlg-head h2 { margin: 0; font-size: 22px; }
+  .dlg-head p { margin: var(--s1) 0 0; color: var(--text2); font-size: 14px; }
+  .dlg-close { margin-left: auto; flex: none; width: 36px; height: 36px; border-radius: var(--r-pill); border: 1px solid var(--line);
+    background: var(--bg2); color: var(--text); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+  .dlg-close:hover { background: var(--bg3); }
+  .dlg-body { padding: 0 var(--s6) var(--s6); }
+  .dlg-body ol { margin: 0; padding-left: var(--s6); }
+  .dlg-body li { margin-bottom: var(--s6); }
+  .dlg-body li p { margin: 0 0 var(--s3); }
+  .pics { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+  .pics img, .pic { width: 100%; height: auto; display: block; border-radius: var(--r-control); border: 1px solid var(--line); }
+  .pic { max-width: 420px; }
+  .aside { margin-top: var(--s2); padding: var(--s4); border-radius: var(--r-control); background: var(--bg2); font-size: 14px; color: var(--text2); }
+  .aside b { color: var(--text); }
+  .dlg-foot { display: flex; align-items: center; gap: var(--s4); padding: var(--s4) var(--s6); border-top: 1px solid var(--line); }
+  .dlg-foot a { color: var(--text2); font-size: 14px; }
+  .dlg-foot .download { margin-left: auto; font-size: 15px; padding: var(--s3) var(--s6); border: 0; cursor: pointer; font-family: inherit; }
+
   @media (max-width: 760px) {
     .hero { grid-template-columns: 1fr; gap: var(--s8); padding-top: var(--s6); }
     h1 { font-size: 34px; }
@@ -105,6 +128,7 @@
     .parts { grid-template-columns: 1fr 1fr; }
     td:first-child { width: auto; }
     td.size { display: none; }
+    .pics { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -206,6 +230,57 @@
 
   <footer>Soum job alert 1.0</footer>
 </main>
+
+<dialog id="next-steps" aria-labelledby="next-title">
+  <div class="dlg-head">
+    <div>
+      <h2 id="next-title">Your download has started</h2>
+      <p>Here is what you will see when you open it.</p>
+    </div>
+    <button class="dlg-close" type="button" aria-label="Close" data-close>&times;</button>
+  </div>
+  <div class="dlg-body" data-system="windows">
+    <ol>
+      <li>
+        <p>Open <b>Soum-job-alert-setup.exe</b> from your downloads.</p>
+      </li>
+      <li>
+        <p>Windows may say it protected your PC, because the app isn't signed yet. Choose <b>More info</b>, then <b>Run anyway</b>.</p>
+        <div class="pics">
+          <img src="help/smartscreen-1.webp" width="532" height="500" loading="lazy" alt="The Windows protected your PC screen, with the More info link under the message">
+          <img src="help/smartscreen-2.webp" width="532" height="500" loading="lazy" alt="The same screen after More info, with the Run anyway and Don't run buttons">
+        </div>
+      </li>
+      <li>
+        <p>Keep the folder it suggests, or pick another, and choose <b>Install</b>. The app opens when it's done.</p>
+        <img class="pic" src="help/setup-folder.webp" width="598" height="464" loading="lazy" alt="The setup asking where Soum job alert should go, with the Install button">
+      </li>
+    </ol>
+    <div class="aside">
+      <b>Windows says Smart App Control blocked it?</b> Smart App Control only runs signed apps and has no Run anyway button,
+      so the app can't open on that PC yet. It can be turned off in Windows Security, App &amp; browser control,
+      Smart App Control, but that lowers your PC's protection, and on many PCs it can't be turned back on.
+    </div>
+  </div>
+  <div class="dlg-body" data-system="mac">
+    <ol>
+      <li><p>Open <b>Soum-job-alert-mac.zip</b> and move Soum job alert to Applications.</p></li>
+      <li><p>Open it. If macOS won't open it, go to System Settings, Privacy &amp; Security, and choose <b>Open Anyway</b>.</p></li>
+      <li><p>When macOS asks, allow notifications, so job alerts can reach you. Then add your keywords.</p></li>
+    </ol>
+  </div>
+  <div class="dlg-body" data-system="linux">
+    <ol>
+      <li><p>Make the file runnable: <code>chmod +x soum-job-alert-linux</code></p></li>
+      <li><p>Run it: <code>./soum-job-alert-linux</code>. Your browser opens the app; add your keywords.</p></li>
+      <li><p>On GNOME, the tray icon needs the AppIndicator extension, which Ubuntu includes.</p></li>
+    </ol>
+  </div>
+  <div class="dlg-foot">
+    <a id="again" href="#">Download didn't start? Try again</a>
+    <button class="download" type="button" data-close>Got it</button>
+  </div>
+</dialog>
 <script>
   // Point the big button at the build for the visitor's system; anyone else (phones, unknown systems)
   // gets sent to the full list instead.
@@ -226,6 +301,19 @@
     document.getElementById('main-label').textContent = 'See downloads';
     document.getElementById('others').textContent = 'For Windows, Mac and Linux computers. There is no phone version yet.';
   }
+
+  // Every download link starts the download and opens the steps for that system.
+  const dialog = document.getElementById('next-steps');
+  const systemOf = (href) => Object.keys(BUILDS).find((key) => BUILDS[key].href === href);
+  document.querySelectorAll('a[download]').forEach((link) => link.addEventListener('click', () => {
+    const chosen = systemOf(link.href);
+    if (!chosen) return;
+    dialog.querySelectorAll('.dlg-body').forEach((body) => { body.hidden = body.dataset.system !== chosen; });
+    document.getElementById('again').href = link.href;
+    dialog.showModal();
+  }));
+  dialog.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => dialog.close()));
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
 
   // Each part button plays the video from that part, and the part being played is marked.
   const video = document.getElementById('demo-video');
