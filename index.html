@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soum job alert: job alerts from Telegram channels and careers sites</title>
+<meta name="description" content="A desktop program that reads Cambodian job channels and bank careers sites and alerts you when a post matches your keywords.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Same tokens as the app (app/src/theme/tokens.ts): black/white/gray core, one accent, 4-pt spacing,
+     three radii. */
+  :root {
+    --bg: #FFFFFF; --bg2: #F6F6F6; --bg3: #EEEEEE; --line: #E2E2E2;
+    --text: #000000; --text2: #545454; --inverse: #000000; --on-inverse: #FFFFFF;
+    --accent: #49E8FF;
+    --r-control: 8px; --r-surface: 16px; --r-pill: 999px;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px; --s16: 64px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000; --bg2: #141414; --bg3: #1F1F1F; --line: #333333;
+      --text: #FFFFFF; --text2: #AFAFAF; --inverse: #FFFFFF; --on-inverse: #000000;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 500 16px/1.5 Quicksand, system-ui, sans-serif; }
+  a { color: inherit; }
+  main { max-width: 1040px; margin: 0 auto; padding: 0 var(--s6); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Scroll bar, the same as the app's (app/src/theme/theme.tsx): a slim gray pill, darker on hover and the
+     brand accent while dragged. The transparent border insets the pill from the window edge. */
+  :root { --thumb: #CBCBCB; --thumb-hover: #757575; }
+  @media (prefers-color-scheme: dark) { :root { --thumb: #333333; --thumb-hover: #757575; } }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--thumb); border: 3px solid transparent; background-clip: padding-box; border-radius: var(--r-pill); }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--thumb-hover); }
+  ::-webkit-scrollbar-thumb:active { background-color: var(--accent); }
+  /* Firefox has no pseudo-elements for this; give it the same colours on its thin bar */
+  @supports not selector(::-webkit-scrollbar) {
+    html { scrollbar-width: thin; scrollbar-color: var(--thumb) var(--bg); }
+  }
+
+  header { display: flex; align-items: center; gap: var(--s3); padding: var(--s6) 0; }
+  header img { width: 32px; height: 32px; border-radius: var(--r-control); }
+  header b { font-size: 18px; font-weight: 700; }
+  header span { margin-left: auto; color: var(--text2); font-size: 14px; }
+
+  .hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: var(--s12); align-items: center; padding: var(--s12) 0 var(--s16); }
+  h1 { font-size: 44px; line-height: 1.12; font-weight: 700; margin: 0 0 var(--s4); letter-spacing: -0.5px; }
+  .lead { font-size: 18px; color: var(--text2); margin: 0 0 var(--s8); }
+  .download { display: inline-flex; align-items: center; gap: var(--s3); background: var(--inverse); color: var(--on-inverse);
+    text-decoration: none; font-weight: 700; font-size: 17px; padding: var(--s4) var(--s6); border-radius: var(--r-pill); }
+  .download:hover { opacity: 0.85; }
+  .download svg { width: 20px; height: 20px; }
+  .others { margin: var(--s4) 0 0; color: var(--text2); font-size: 14px; }
+  .shot { width: 100%; border-radius: var(--r-surface); border: 1px solid var(--line); display: block; }
+
+  h2 { font-size: 24px; font-weight: 700; margin: 0 0 var(--s6); }
+  section { padding: var(--s12) 0; border-top: 1px solid var(--line); }
+
+  /* every build in one table: system, file, size */
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: var(--s4) 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  td:first-child { font-weight: 700; width: 34%; }
+  td.size { color: var(--text2); width: 16%; }
+  td.get { text-align: right; }
+  .small { display: inline-block; padding: var(--s2) var(--s4); border-radius: var(--r-pill); border: 1px solid var(--line);
+    text-decoration: none; font-weight: 600; font-size: 14px; background: var(--bg2); }
+  .small:hover { background: var(--bg3); }
+  .note { color: var(--text2); font-size: 14px; font-weight: 500; display: block; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s8); }
+  .steps h3 { font-size: 17px; margin: 0 0 var(--s2); }
+  .steps ol { margin: 0; padding-left: var(--s6); color: var(--text2); }
+  .steps li { margin-bottom: var(--s2); }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; background: var(--bg3); padding: 2px var(--s1); border-radius: 4px; }
+
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4) var(--s12); margin: 0; }
+  .facts dt { font-weight: 700; }
+  .facts dd { margin: 0 0 var(--s2); color: var(--text2); }
+
+  /* the usage video, with buttons that jump to each part */
+  .demo video { width: 100%; aspect-ratio: 16 / 9; display: block; background: var(--bg2);
+    border-radius: var(--r-surface); border: 1px solid var(--line); }
+  .parts { list-style: none; padding: 0; margin: var(--s4) 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
+  .parts button { width: 100%; height: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+    background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r-control); padding: var(--s3) var(--s4);
+    font-size: 14px; line-height: 1.4; color: var(--text2); }
+  .parts button:hover { background: var(--bg3); }
+  .parts button[aria-current="true"] { border-color: var(--text); }
+  .parts .time { display: block; color: var(--text2); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .parts b { display: block; font-size: 15px; color: var(--text); margin-bottom: 2px; }
+
+  footer { padding: var(--s8) 0 var(--s12); color: var(--text2); font-size: 14px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; gap: var(--s8); padding-top: var(--s6); }
+    h1 { font-size: 34px; }
+    .steps, .facts { grid-template-columns: 1fr; }
+    .parts { grid-template-columns: 1fr 1fr; }
+    td:first-child { width: auto; }
+    td.size { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="">
+    <b>Soum job alert</b>
+    <span>Version 1.0</span>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Get a desktop alert when a job you want is posted</h1>
+      <p class="lead">Soum job alert reads Cambodian job channels on Telegram and the careers pages of ABA, Canadia, KB Prasac,
+        PPCBank and Peng Huoth. When a post has one of your keywords, you get a desktop notification with a link to it.</p>
+      <a class="download" id="main-download" href="#downloads">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span id="main-label">Download</span>
+      </a>
+      <p class="others" id="others">Free. Also for <a href="#downloads">other systems</a>.</p>
+    </div>
+    <img class="shot" src="screenshot.png" alt="The Jobs screen: job posts from bank careers sites that match the keyword IT, with links to each job page">
+  </div>
+
+  <section class="demo" id="demo">
+    <h2>See how it works</h2>
+    <video id="demo-video" src="demo.mp4" poster="demo-poster.webp" controls playsinline preload="metadata"
+      aria-label="Using Soum job alert: searching jobs, adding a channel and keywords, then dark mode and Khmer"></video>
+    <ol class="parts" aria-label="Parts of the video">
+      <li><button type="button" data-time="0"><span class="time">0:00</span><b>Find jobs</b>Search the matches and read a full post.</button></li>
+      <li><button type="button" data-time="6"><span class="time">0:06</span><b>Add a channel</b>Paste a public Telegram link; it is tested first.</button></li>
+      <li><button type="button" data-time="12"><span class="time">0:12</span><b>Add keywords</b>New words highlight in the jobs right away.</button></li>
+      <li><button type="button" data-time="17"><span class="time">0:17</span><b>Dark mode and Khmer</b>Switch the look and the language.</button></li>
+    </ol>
+  </section>
+
+  <section id="downloads">
+    <h2>Downloads</h2>
+    <table>
+      <tr>
+        <td>Windows<span class="note">Windows 10 and 11</span></td>
+        <td class="size">22 MB</td>
+        <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/Soum-job-alert-windows.exe" download>Download .exe</a></td>
+      </tr>
+      <tr>
+        <td>Mac<span class="note">Apple silicon (M1 and newer)</span></td>
+        <td class="size">33 MB</td>
+        <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/Soum-job-alert-mac.zip" download>Download .zip</a></td>
+      </tr>
+      <tr>
+        <td>Linux<span class="note">64-bit, with a desktop</span></td>
+        <td class="size">36 MB</td>
+        <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/soum-job-alert-linux" download>Download</a></td>
+      </tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>The first time you open it</h2>
+    <div class="steps">
+      <div>
+        <h3>Windows</h3>
+        <ol>
+          <li>Open the downloaded file.</li>
+          <li>If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>. The program isn't signed yet, so Windows doesn't know it.</li>
+          <li>Your browser opens the app. Add your keywords.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Mac</h3>
+        <ol>
+          <li>Open the .zip and move <b>Soum job alert</b> to Applications.</li>
+          <li>Open it. If macOS won't open it, go to <b>System Settings → Privacy &amp; Security</b> and choose <b>Open Anyway</b>.</li>
+          <li>Your browser opens the app. Add your keywords.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Linux</h3>
+        <ol>
+          <li>Make the file runnable: <code>chmod +x soum-job-alert-linux</code></li>
+          <li>Run it: <code>./soum-job-alert-linux</code></li>
+          <li>Your browser opens the app. Add your keywords.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What to know</h2>
+    <dl class="facts">
+      <div><dt>It runs in the background</dt><dd>It sits in the system tray and checks every 15 minutes; you can change that in Settings. It can start with your computer, and Quit is in the tray menu.</dd></div>
+      <div><dt>Your data stays on your computer</dt><dd>No account and no sign-up. Your keywords and matches are saved only on this computer.</dd></div>
+      <div><dt>It comes with 15 sources</dt><dd>10 Telegram job channels and 5 bank careers sites. Add any public Telegram channel by pasting its link.</dd></div>
+      <div><dt>Four languages</dt><dd>English, Khmer, Simplified Chinese and Traditional Chinese (Hong Kong).</dd></div>
+    </dl>
+  </section>
+
+  <footer>Soum job alert 1.0</footer>
+</main>
+<script>
+  // Point the big button at the build for the visitor's system; anyone else (phones, unknown systems)
+  // gets sent to the full list instead.
+  const BUILDS = {
+    windows: { href: 'https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/Soum-job-alert-windows.exe', label: 'Download for Windows' },
+    mac: { href: 'https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/Soum-job-alert-mac.zip', label: 'Download for Mac' },
+    linux: { href: 'https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/soum-job-alert-linux', label: 'Download for Linux' },
+  };
+  const ua = navigator.userAgent;
+  const system = /Android|iPhone|iPad/.test(ua) ? null
+    : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : /Linux/.test(ua) ? 'linux' : null;
+  if (system) {
+    const button = document.getElementById('main-download');
+    button.href = BUILDS[system].href;
+    button.setAttribute('download', '');
+    document.getElementById('main-label').textContent = BUILDS[system].label;
+  } else {
+    document.getElementById('main-label').textContent = 'See downloads';
+    document.getElementById('others').textContent = 'For Windows, Mac and Linux computers. There is no phone version yet.';
+  }
+
+  // Each part button plays the video from that part, and the part being played is marked.
+  const video = document.getElementById('demo-video');
+  const parts = [...document.querySelectorAll('.parts button')];
+  parts.forEach((part) => part.addEventListener('click', () => {
+    video.currentTime = Number(part.dataset.time);
+    video.play();
+  }));
+  video.addEventListener('timeupdate', () => {
+    const current = parts.filter((part) => video.currentTime >= Number(part.dataset.time) - 0.25).pop();
+    parts.forEach((part) => part.setAttribute('aria-current', String(part === current)));
+  });
+</script>
+</body>
+</html>
