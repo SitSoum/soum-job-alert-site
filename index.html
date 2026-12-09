@@ -73,6 +73,7 @@
     text-decoration: none; font-weight: 600; font-size: 14px; background: var(--bg2); }
   .small:hover { background: var(--bg3); }
   .note { color: var(--text2); font-size: 14px; font-weight: 500; display: block; }
+  .note.file { font-size: 13px; font-weight: 400; overflow-wrap: anywhere; }
 
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s8); }
   .steps h3 { font-size: 17px; margin: 0 0 var(--s2); }
@@ -137,7 +138,7 @@
   <header>
     <img src="icon.png" alt="">
     <b>Soum job alert</b>
-    <span>Version 1.2</span>
+    <span>Version <span data-version>1.2</span></span>
   </header>
 
   <div class="hero">
@@ -150,6 +151,7 @@
         <span id="main-label">Download</span>
       </a>
       <p class="others" id="others">Free. Also for <a href="#downloads">other systems</a>.</p>
+      <p class="others" id="this-file" hidden>Version <span data-version>1.2</span>: <span id="this-name"></span></p>
     </div>
     <img class="shot" src="screenshot.png" alt="The Jobs screen: job posts from bank careers sites that match the keyword IT, with links to each job page">
   </div>
@@ -170,19 +172,19 @@
     <h2>Downloads</h2>
     <table>
       <tr>
-        <td>Windows<span class="note">Windows 10 and 11</span></td>
+        <td>Windows<span class="note">Windows 10 and 11</span><span class="note file" data-file="windows">Soum-job-alert-setup-1.2.exe</span></td>
         <td class="size">21 MB</td>
-        <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/Soum-job-alert-setup.exe" download>Download setup</a></td>
+        <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/download/v1.2/Soum-job-alert-setup-1.2.exe" data-get="windows" download>Download setup</a></td>
       </tr>
       <tr>
-        <td>Mac<span class="note">Apple silicon (M1 and newer)</span></td>
+        <td>Mac<span class="note">Apple silicon (M1 and newer)</span><span class="note file" data-file="mac">Soum-job-alert-mac-1.2.zip</span></td>
         <td class="size">33 MB</td>
-        <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/Soum-job-alert-mac.zip" download>Download .zip</a></td>
+        <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/download/v1.2/Soum-job-alert-mac-1.2.zip" data-get="mac" download>Download .zip</a></td>
       </tr>
       <tr>
-        <td>Linux<span class="note">64-bit, with a desktop</span></td>
+        <td>Linux<span class="note">64-bit, with a desktop</span><span class="note file" data-file="linux">soum-job-alert-linux-1.2</span></td>
         <td class="size">37 MB</td>
-        <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/soum-job-alert-linux" download>Download</a></td>
+        <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/download/v1.2/soum-job-alert-linux-1.2" data-get="linux" download>Download</a></td>
       </tr>
     </table>
   </section>
@@ -210,8 +212,8 @@
       <div>
         <h3>Linux</h3>
         <ol>
-          <li>Make the file runnable: <code>chmod +x soum-job-alert-linux</code></li>
-          <li>Run it: <code>./soum-job-alert-linux</code></li>
+          <li>Make the file runnable: <code>chmod +x <span data-file="linux">soum-job-alert-linux-1.2</span></code></li>
+          <li>Run it: <code>./<span data-file="linux">soum-job-alert-linux-1.2</span></code></li>
           <li>Your browser opens the app, with a short tour on adding your keywords. On GNOME, the tray icon needs the AppIndicator extension, which Ubuntu includes.</li>
         </ol>
       </div>
@@ -230,7 +232,7 @@
     </dl>
   </section>
 
-  <footer>Soum job alert 1.2</footer>
+  <footer>Soum job alert <span data-version>1.2</span></footer>
 </main>
 
 <dialog id="next-steps" aria-labelledby="next-title">
@@ -244,7 +246,7 @@
   <div class="dlg-body" data-system="windows">
     <ol>
       <li>
-        <p>Open <b>Soum-job-alert-setup.exe</b> from your downloads.</p>
+        <p>Open <b data-file="windows">Soum-job-alert-setup-1.2.exe</b> from your downloads.</p>
       </li>
       <li>
         <p>Windows may say it protected your PC, because the app isn't signed yet. Choose <b>More info</b>, then <b>Run anyway</b>.</p>
@@ -266,15 +268,15 @@
   </div>
   <div class="dlg-body" data-system="mac">
     <ol>
-      <li><p>Open <b>Soum-job-alert-mac.zip</b> and move Soum job alert to Applications.</p></li>
+      <li><p>Open <b data-file="mac">Soum-job-alert-mac-1.2.zip</b> and move Soum job alert to Applications.</p></li>
       <li><p>Open it. If macOS won't open it, go to System Settings, Privacy &amp; Security, and choose <b>Open Anyway</b>.</p></li>
       <li><p>When macOS asks, allow notifications, so job alerts can reach you. Then follow the short tour to add your keywords.</p></li>
     </ol>
   </div>
   <div class="dlg-body" data-system="linux">
     <ol>
-      <li><p>Make the file runnable: <code>chmod +x soum-job-alert-linux</code></p></li>
-      <li><p>Run it: <code>./soum-job-alert-linux</code>. Your browser opens the app, with a short tour on adding your keywords.</p></li>
+      <li><p>Make the file runnable: <code>chmod +x <span data-file="linux">soum-job-alert-linux-1.2</span></code></p></li>
+      <li><p>Run it: <code>./<span data-file="linux">soum-job-alert-linux-1.2</span></code>. Your browser opens the app, with a short tour on adding your keywords.</p></li>
       <li><p>On GNOME, the tray icon needs the AppIndicator extension, which Ubuntu includes.</p></li>
     </ol>
   </div>
@@ -287,9 +289,9 @@
   // Point the big button at the build for the visitor's system; anyone else (phones, unknown systems)
   // gets sent to the full list instead.
   const BUILDS = {
-    windows: { href: 'https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/Soum-job-alert-setup.exe', label: 'Download for Windows' },
-    mac: { href: 'https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/Soum-job-alert-mac.zip', label: 'Download for Mac' },
-    linux: { href: 'https://github.com/SitSoum/soum-job-alert-site/releases/latest/download/soum-job-alert-linux', label: 'Download for Linux' },
+    windows: { href: 'https://github.com/SitSoum/soum-job-alert-site/releases/download/v1.2/Soum-job-alert-setup-1.2.exe', file: 'Soum-job-alert-setup-1.2.exe', label: 'Download for Windows' },
+    mac: { href: 'https://github.com/SitSoum/soum-job-alert-site/releases/download/v1.2/Soum-job-alert-mac-1.2.zip', file: 'Soum-job-alert-mac-1.2.zip', label: 'Download for Mac' },
+    linux: { href: 'https://github.com/SitSoum/soum-job-alert-site/releases/download/v1.2/soum-job-alert-linux-1.2', file: 'soum-job-alert-linux-1.2', label: 'Download for Linux' },
   };
   const ua = navigator.userAgent;
   const system = /Android|iPhone|iPad/.test(ua) ? null
@@ -299,6 +301,8 @@
     button.href = BUILDS[system].href;
     button.setAttribute('download', '');
     document.getElementById('main-label').textContent = BUILDS[system].label;
+    document.getElementById('this-name').textContent = BUILDS[system].file;
+    document.getElementById('this-file').hidden = false;
   } else {
     document.getElementById('main-label').textContent = 'See downloads';
     document.getElementById('others').textContent = 'For Windows, Mac and Linux computers. There is no phone version yet.';
@@ -306,9 +310,8 @@
 
   // Every download link starts the download and opens the steps for that system.
   const dialog = document.getElementById('next-steps');
-  const systemOf = (href) => Object.keys(BUILDS).find((key) => BUILDS[key].href === href);
   document.querySelectorAll('a[download]').forEach((link) => link.addEventListener('click', () => {
-    const chosen = systemOf(link.href);
+    const chosen = link.dataset.get || (link.id === 'main-download' ? system : null);
     if (!chosen) return;
     dialog.querySelectorAll('.dlg-body').forEach((body) => { body.hidden = body.dataset.system !== chosen; });
     document.getElementById('again').href = link.href;
@@ -316,6 +319,28 @@
   }));
   dialog.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => dialog.close()));
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+
+  // The links above name version 1.2. When a newer release is on GitHub, point every link, file name and
+  // version on the page at it, so the page never needs editing for a release. A failed check keeps 1.2.
+  const PREFIX = { windows: 'Soum-job-alert-setup-', mac: 'Soum-job-alert-mac-', linux: 'soum-job-alert-linux-' };
+  fetch('https://api.github.com/repos/SitSoum/soum-job-alert-site/releases/latest')
+    .then((reply) => reply.ok ? reply.json() : Promise.reject(reply.status))
+    .then((release) => {
+      document.querySelectorAll('[data-version]').forEach((el) => { el.textContent = release.tag_name.replace(/^v/, ''); });
+      Object.keys(PREFIX).forEach((key) => {
+        const asset = release.assets.find((a) => a.name.startsWith(PREFIX[key]));
+        if (!asset) return;
+        BUILDS[key].href = asset.browser_download_url;
+        BUILDS[key].file = asset.name;
+        document.querySelectorAll(`a[data-get="${key}"]`).forEach((link) => { link.href = asset.browser_download_url; });
+        document.querySelectorAll(`[data-file="${key}"]`).forEach((el) => { el.textContent = asset.name; });
+        if (key === system) {
+          document.getElementById('main-download').href = asset.browser_download_url;
+          document.getElementById('this-name').textContent = asset.name;
+        }
+      });
+    })
+    .catch(() => {});
 
   // Each part button plays the video from that part, and the part being played is marked.
   const video = document.getElementById('demo-video');
