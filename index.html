@@ -74,6 +74,7 @@
   .small:hover { background: var(--bg3); }
   .note { color: var(--text2); font-size: 14px; font-weight: 500; display: block; }
   .note.file { font-size: 13px; font-weight: 400; overflow-wrap: anywhere; }
+  .note.count { font-size: 13px; font-weight: 400; }
 
   .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s8); }
   .steps h3 { font-size: 17px; margin: 0 0 var(--s2); }
@@ -172,22 +173,22 @@
     <h2>Downloads</h2>
     <table>
       <tr>
-        <td>Windows<span class="note">Windows 10 and 11</span><span class="note file" data-file="windows">Soum-job-alert-setup-1.2.exe</span></td>
+        <td>Windows<span class="note">Windows 10 and 11</span><span class="note file" data-file="windows">Soum-job-alert-setup-1.2.exe</span><span class="note count" data-count="windows" hidden></span></td>
         <td class="size">21 MB</td>
         <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/download/v1.2/Soum-job-alert-setup-1.2.exe" data-get="windows" download>Download setup</a></td>
       </tr>
       <tr>
-        <td>Mac<span class="note">Apple silicon (M1 and newer)</span><span class="note file" data-file="mac">Soum-job-alert-mac-1.2.zip</span></td>
+        <td>Mac<span class="note">Apple silicon (M1 and newer)</span><span class="note file" data-file="mac">Soum-job-alert-mac-1.2.zip</span><span class="note count" data-count="mac" hidden></span></td>
         <td class="size">33 MB</td>
         <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/download/v1.2/Soum-job-alert-mac-1.2.zip" data-get="mac" download>Download .zip</a></td>
       </tr>
       <tr>
-        <td>Linux<span class="note">64-bit, with a desktop</span><span class="note file" data-file="linux">soum-job-alert-linux-1.2</span></td>
+        <td>Linux<span class="note">64-bit, with a desktop</span><span class="note file" data-file="linux">soum-job-alert-linux-1.2</span><span class="note count" data-count="linux" hidden></span></td>
         <td class="size">37 MB</td>
         <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/download/v1.2/soum-job-alert-linux-1.2" data-get="linux" download>Download</a></td>
       </tr>
       <tr>
-        <td>Android<span class="note">Android 7 and newer, most phones from 2017 on</span><span class="note file" data-file="android">Soum-job-alert-android-1.2.apk</span></td>
+        <td>Android<span class="note">Android 7 and newer, most phones from 2017 on</span><span class="note file" data-file="android">Soum-job-alert-android-1.2.apk</span><span class="note count" data-count="android" hidden></span></td>
         <td class="size">19 MB</td>
         <td class="get"><a class="small" href="https://github.com/SitSoum/soum-job-alert-site/releases/download/v1.2/Soum-job-alert-android-1.2.apk" data-get="android" download>Download .apk</a></td>
       </tr>
@@ -344,9 +345,32 @@
 
   // The links above name version 1.2. When a newer release is on GitHub, point every link, file name and
   // version on the page at it, so the page never needs editing for a release. A failed check keeps 1.2.
+  // The same answer gives each system's download count over every release, shown under its name.
   const PREFIX = { windows: 'Soum-job-alert-setup-', mac: 'Soum-job-alert-mac-', linux: 'soum-job-alert-linux-', android: 'Soum-job-alert-android-' };
-  fetch('https://api.github.com/repos/SitSoum/soum-job-alert-site/releases/latest')
+  // Which system a release file is for, from its type; v1.0's files had no version in their names.
+  // Takes a file name, e.g. 'Soum-job-alert-setup-1.2.exe'; returns 'windows', or null for e.g. 'notes.txt'.
+  function systemOf(name) {
+    if (name.endsWith('.exe')) return 'windows';
+    if (name.endsWith('.apk')) return 'android';
+    if (/-mac.*\.zip$/.test(name)) return 'mac';
+    if (/-linux/.test(name)) return 'linux';
+    return null;
+  }
+  fetch('https://api.github.com/repos/SitSoum/soum-job-alert-site/releases?per_page=100')
     .then((reply) => reply.ok ? reply.json() : Promise.reject(reply.status))
+    .then((releases) => {
+      const counts = { windows: 0, mac: 0, linux: 0, android: 0 };
+      releases.filter((r) => !r.draft).forEach((r) => r.assets.forEach((a) => {
+        const key = systemOf(a.name);
+        if (key) counts[key] += a.download_count;
+      }));
+      Object.keys(counts).forEach((key) => {
+        const el = document.querySelector(`[data-count="${key}"]`);
+        el.textContent = `${counts[key].toLocaleString('en-US')} ${counts[key] === 1 ? 'download' : 'downloads'}`;
+        el.hidden = false;
+      });
+      return releases.find((r) => !r.draft && !r.prerelease) ?? Promise.reject('no release');
+    })
     .then((release) => {
       document.querySelectorAll('[data-version]').forEach((el) => { el.textContent = release.tag_name.replace(/^v/, ''); });
       Object.keys(PREFIX).forEach((key) => {
